@@ -197,3 +197,184 @@
   progressPass();
   onScroll();
 })();
+
+/* ---------- flagship cycle: the work order travelling the loop ---------- */
+(function () {
+  var root = document.querySelector('.cycle');
+  if (!root) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var scroller = root.querySelector('.cycle-scroll');
+  var svgs = Array.prototype.slice.call(root.querySelectorAll('.cyc-svg'));
+  var cap = {
+    badge: root.querySelector('[data-cc-badge]'),
+    title: root.querySelector('[data-cc-title]'),
+    step: root.querySelector('[data-cc-step]'),
+    deliv: root.querySelector('[data-cc-deliv]'),
+    act: root.querySelector('[data-cc-act]'),
+    link: root.querySelector('[data-cc-link]'),
+    dots: root.querySelector('[data-cc-dots]')
+  };
+  var data = svgs[0].querySelectorAll('.cyc-st');
+  var N = data.length;
+  var ctrls = [];
+  var idx = 0, playing = false, timer = 0, raf = 0;
+
+  function build(svg) {
+    var path = svg.querySelector('.cyc-track');
+    var prog = svg.querySelector('.cyc-progress');
+    var token = svg.querySelector('.cyc-token');
+    var nodes = Array.prototype.slice.call(svg.querySelectorAll('.cyc-st'));
+    return { svg: svg, path: path, prog: prog, token: token, nodes: nodes, L: 0, lens: [] };
+  }
+  function measure(c) {
+    var L = 0;
+    try { L = c.path.getTotalLength(); } catch (e) { L = 0; }
+    if (!L) return false;
+    c.L = L;
+    c.prog.style.strokeDasharray = L + ' ' + L;
+    c.lens = c.nodes.map(function (n) {
+      var x = +n.getAttribute('data-x'), y = +n.getAttribute('data-y');
+      var best = 0, bd = Infinity;
+      for (var s = 0; s <= 600; s++) {
+        var p = c.path.getPointAtLength(L * s / 600);
+        var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+        if (d < bd) { bd = d; best = s; }
+      }
+      return L * best / 600;
+    });
+    return true;
+  }
+  function draw(c, len) {
+    if (!c.L) { if (!measure(c)) return; }
+    var d = Math.min(c.L, len + 44);
+    var p = c.path.getPointAtLength(d);
+    var a = c.path.getPointAtLength(Math.max(0, d - 3));
+    var b = c.path.getPointAtLength(Math.min(c.L, d + 3));
+    var tx = b.x - a.x, ty = b.y - a.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+    var off = c.svg.classList.contains('cyc-v') ? 30 : -26;
+    var nx = (ty / tl) * off, ny = (-tx / tl) * off;
+    c.token.setAttribute('transform', 'translate(' + (p.x + nx).toFixed(1) + ',' + (p.y + ny).toFixed(1) + ')');
+    c.prog.style.strokeDashoffset = (c.L - len).toFixed(1);
+  }
+  function paint(i) {
+    ctrls.forEach(function (c) {
+      c.nodes.forEach(function (n, k) { n.classList.toggle('active', k === i); });
+    });
+  }
+  function caption(i) {
+    var d = data[i];
+    cap.badge.textContent = d.getAttribute('data-h');
+    cap.title.textContent = d.getAttribute('data-from') + ' ← ' + d.getAttribute('data-to');
+    cap.step.textContent = 'الخطوة ' + (i + 1) + ' من ' + N;
+    cap.deliv.textContent = d.getAttribute('data-deliv');
+    cap.act.textContent = d.getAttribute('data-act');
+    cap.link.textContent = 'شاهد في فيديو ' + d.getAttribute('data-rname') + ' · ' + d.getAttribute('data-dur');
+    cap.link.setAttribute('href', 'videos/' + d.getAttribute('data-slug') + '.html');
+    Array.prototype.forEach.call(cap.dots.children, function (b, k) {
+      b.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+
+  }
+  function scrollToActive(i) {
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight + 4) return;
+    var c = ctrls.filter(function (x) { return x.svg.offsetParent !== null; })[0] || ctrls[0];
+    var n = c.nodes[i];
+    var y = +n.getAttribute('data-y');
+    var scale = c.svg.getBoundingClientRect().height / c.svg.viewBox.baseVal.height;
+    var target = y * scale - scroller.clientHeight / 2;
+    scroller.scrollTo({ top: Math.max(0, target), behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function go(i, animate) {
+    idx = (i + N) % N;
+    paint(idx); caption(idx);
+    var target = null;
+    ctrls.forEach(function (c) {
+      if (!c.L) measure(c);
+      if (c.L) target = c.lens[idx];
+    });
+    if (target === null) return;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    var start = null;
+    var from = ctrls.map(function (c) { return c.last === undefined ? c.lens[0] : c.last; });
+    var dur = (animate && !reduce) ? 820 : 0;
+    if (!dur) {
+      ctrls.forEach(function (c) { c.last = c.lens[idx]; draw(c, c.last); });
+      scrollToActive(idx);
+      return;
+    }
+    function frame(ts) {
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / dur);
+      var e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      ctrls.forEach(function (c, k) {
+        if (!c.L) return;
+        c.last = from[k] + (c.lens[idx] - from[k]) * e;
+        draw(c, c.last);
+      });
+      if (t < 1) { raf = requestAnimationFrame(frame); }
+      else { raf = 0; scrollToActive(idx); }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function tick() {
+    timer = setTimeout(function () {
+      if (!playing) return;
+      go(idx + 1, true);
+      tick();
+    }, 2600);
+  }
+  function setPlaying(on) {
+    playing = on;
+    var b = root.querySelector('[data-cycle="toggle"]');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    root.querySelector('[data-cycle-icon]').textContent = on ? '❚❚' : '▶';
+    root.querySelector('[data-cycle-label]').textContent = on ? 'إيقاف مؤقت' : 'تشغيل الدورة';
+    clearTimeout(timer);
+    if (on) { if (idx === N - 1) go(0, true); tick(); }
+  }
+
+  ctrls = svgs.map(build);
+  ctrls.forEach(function (c) { measure(c); });
+
+  for (var k = 0; k < N; k++) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'الخطوة ' + (k + 1));
+    b.setAttribute('data-go', k);
+    cap.dots.appendChild(b);
+  }
+  cap.dots.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (!t) return;
+    setPlaying(false);
+    go(+t.getAttribute('data-go'), true);
+  });
+  root.querySelectorAll('.cyc-st').forEach(function (n) {
+    n.addEventListener('click', function () {
+      setPlaying(false);
+      go(+n.getAttribute('data-i'), true);
+    });
+  });
+  root.querySelector('[data-cycle="toggle"]').addEventListener('click', function () { setPlaying(!playing); });
+  root.querySelector('[data-cycle="restart"]').addEventListener('click', function () { setPlaying(false); go(0, true); });
+  root.querySelector('[data-cycle="prev"]').addEventListener('click', function () { setPlaying(false); go(idx - 1, true); });
+  root.querySelector('[data-cycle="next"]').addEventListener('click', function () { setPlaying(false); go(idx + 1, true); });
+  window.addEventListener('resize', function () { ctrls.forEach(function (c) { c.L = 0; }); go(idx, false); });
+
+  go(0, false);
+  if (!reduce) {
+    var started = false;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.isIntersecting && !started && window.matchMedia('(min-width: 761px)').matches) {
+          started = true; setPlaying(true);
+        } else if (!en.isIntersecting && playing) {
+          setPlaying(false);
+        } else if (en.isIntersecting && started && !playing) {
+          setPlaying(true);
+        }
+      });
+    }, { threshold: 0.2 });
+    io.observe(root);
+  }
+})();

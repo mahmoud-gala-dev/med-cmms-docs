@@ -579,3 +579,115 @@ main {
   .tl-card { padding: .85rem .9rem 1rem; }
   .tl-facts li { font-size: .82rem; }
 }
+
+
+/* ---------- illustrations ---------- */
+.art { display: block; width: 100%; height: auto; }
+.tl-art {
+  float: inline-end; width: 46%; max-width: 240px; min-width: 150px;
+  margin: 0 0 .6rem .8rem; padding: .3rem .35rem; border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--sc) 9%, var(--panel-soft)), var(--panel-soft));
+}
+.tl-art .art { height: 132px; }
+@media (max-width: 520px) {
+  .tl-art { float: none; width: 100%; max-width: none; margin-inline: 0; }
+}
+.page-art {
+  max-width: 460px; margin: 0 0 1rem; padding: .4rem .7rem;
+  border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--s3) 8%, var(--panel-soft)), var(--panel-soft));
+}
+.page-art .art { height: 196px; }
+.close-art { width: 116px; flex: 0 0 auto; }
+.close-art .art { height: 104px; }
+.ho-wrap { margin: .1rem 0 .6rem; }
+.ho-art { display: block; width: 100%; max-width: 330px; height: 46px; }
+.art text { font-family: "Tajawal", "Alexandria", sans-serif; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .a-pulse { animation: aPulse 2.6s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  .a-card { animation: aSlide 3.4s ease-in-out infinite; }
+  .a-glow { animation: aGlow 2.8s ease-in-out infinite; }
+  .a-needle { animation: aNeedle 3.6s ease-in-out infinite; transform-origin: 72px 94px; transform-box: view-box; }
+  .a-wrench { animation: aWrench 4.2s ease-in-out infinite; transform-origin: 180px 90px; transform-box: view-box; }
+  .a-check { animation: aCheck 3.2s ease-in-out infinite; }
+  .a-key { animation: aKey 3.6s ease-in-out infinite; }
+  .a-rotate { animation: aRotate 6s linear infinite; transform-origin: 212px 122px; transform-box: view-box; }
+  .a-empty { animation: aEmpty 2.8s ease-in-out infinite; }
+  .a-beam { animation: aBeam 2.4s ease-in-out infinite; }
+  .a-bars rect { animation: aBars 4s ease-in-out infinite; transform-origin: bottom; transform-box: fill-box; }
+  .a-bars rect:nth-child(2) { animation-delay: .2s; }
+  .a-bars rect:nth-child(3) { animation-delay: .4s; }
+  .a-stamp { animation: aStamp 3.4s ease-in-out infinite; }
+  .a-truck { animation: aTruck 4.4s ease-in-out infinite; }
+  .ho-token { animation: aHop 3.2s ease-in-out infinite; }
+}
+@keyframes aPulse { 0%,100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.08); opacity: .85 } }
+@keyframes aSlide { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-6px) } }
+@keyframes aGlow { 0%,100% { opacity: 1 } 50% { opacity: .7 } }
+@keyframes aNeedle { 0%,100% { transform: rotate(-18deg) } 50% { transform: rotate(24deg) } }
+@keyframes aWrench { 0%,100% { transform: rotate(-6deg) } 50% { transform: rotate(7deg) } }
+@keyframes aCheck { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
+@keyframes aKey { 0%,100% { transform: translate(0,0) } 50% { transform: translate(3px,3px) } }
+@keyframes aRotate { to { transform: rotate(360deg) } }
+@keyframes aEmpty { 0%,100% { opacity: .45 } 50% { opacity: 1 } }
+@keyframes aBeam { 0%,100% { opacity: .35 } 50% { opacity: .1 } }
+@keyframes aBars { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(.82) } }
+@keyframes aStamp { 0%,100% { transform: translateY(-4px) } 50% { transform: translateY(3px) } }
+@keyframes aTruck { 0%,100% { transform: translateX(0) } 50% { transform: translateX(8px) } }
+@keyframes aHop { 0%,100% { transform: translateX(-26px) } 50% { transform: translateX(26px) } }
+
+/* ---------- flagship cycle ---------- */
+.cycle-controls { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.btn-icon { padding: .34rem .6rem; font-size: 1rem; line-height: 1; }
+.cycle-stage {
+  margin-top: 1rem; padding: clamp(.5rem, 1.6vw, 1rem);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--s3) 7%, transparent), transparent 70%),
+    color-mix(in srgb, var(--panel) 86%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+.cycle-scroll { position: relative; }
+.cyc-svg { display: block; width: 100%; height: auto; }
+.cyc-v { display: none; }
+.cyc-track { opacity: .5; }
+.cyc-st { cursor: pointer; }
+.cyc-st .cyc-dot { transition: stroke-width .2s ease, fill .2s ease; }
+.cyc-st:hover .cyc-dot { stroke-width: 3.4; }
+.cyc-st.active .cyc-dot { stroke-width: 4; fill: color-mix(in srgb, var(--sc) 10%, var(--panel)); }
+.cyc-st.active text { font-weight: 800; }
+.cycle-caption {
+  margin-top: .9rem; padding: .9rem 1rem;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel-soft);
+}
+.cc-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.cc-badge {
+  font-family: "Alexandria", sans-serif; font-weight: 700; font-size: .82rem;
+  padding: .12rem .55rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-2) 16%, transparent);
+  color: var(--brand-2); border: 1px solid color-mix(in srgb, var(--brand-2) 34%, transparent);
+}
+.cc-title { margin: 0; font-size: 1.02rem; }
+.cc-step { margin-inline-start: auto; font-size: .8rem; color: var(--muted); font-family: "Alexandria", sans-serif; }
+.cc-deliv { margin: .5rem 0 .6rem; font-size: .96rem; }
+.cc-foot { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.cc-link { font-size: .85rem; }
+.cc-dots { display: flex; gap: .35rem; margin-top: .7rem; flex-wrap: wrap; }
+.cc-dots button {
+  width: .8rem; height: .8rem; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--panel);
+}
+.cc-dots button[aria-current="true"] { background: var(--brand-2); border-color: var(--brand-2); transform: scale(1.15); }
+
+@media (max-width: 760px) {
+  .cyc-h { display: none; }
+  .cyc-v { display: block; }
+  .cycle-scroll { max-height: 58vh; overflow-y: auto; overscroll-behavior: contain; }
+  .cc-step { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cyc-st .cyc-dot { transition: none; }
+}
