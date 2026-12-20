@@ -477,6 +477,9 @@ main {
 .player.is-unavailable .player-state { color: var(--accent); }
 .player.is-unavailable .play-icon { animation: none; opacity: .9; }
 .player.is-ready .player-state::before { background: var(--s3); }
+/* a real poster frame already carries the film's own title: drop the text overlay */
+.player.is-ready .play-name { display: none; }
+.player.is-ready .play::after { background: linear-gradient(180deg, rgba(4, 10, 16, .05), rgba(4, 10, 16, .35)); }
 
 /* ---------- video page ---------- */
 .video-page { max-width: 940px; }
